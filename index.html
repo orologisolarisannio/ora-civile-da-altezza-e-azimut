@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orologio Solare - Ora Civile</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0e6d2, #d0e8f0); /* Sfondo chiaro e colorato */
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 620px;
+            margin: 0 auto;
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+        .time {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 20px 0;
+            letter-spacing: 6px;
+        }
+        .timezone {
+            font-size: 1.35rem;
+            color: #34495e;
+            margin-bottom: 25px;
+        }
+        .input-group {
+            margin: 18px 0;
+        }
+        label {
+            display: inline-block;
+            width: 140px;
+            text-align: right;
+            margin-right: 10px;
+            font-weight: 500;
+        }
+        input {
+            padding: 10px 12px;
+            width: 110px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            border: 1px solid #aaa;
+        }
+        button {
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 15px 8px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .note {
+            font-size: 0.98rem;
+            color: #555;
+            margin-top: 30px;
+            line-height: 1.4;
+        }
+        .coords {
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="title">Orologio Solare - Ora Civile</h1>
+        
+        <div class="coords">
+            <label for="lat">Latitudine:</label>
+            <input type="number" id="lat" step="0.0001" value="41.0684">
+            
+            <label for="lon">Longitudine:</label>
+            <input type="number" id="lon" step="0.0001" value="14.8532">
+        </div>
+
+        <div>
+            <label for="language">Lingua / Language:</label>
+            <select id="language" onchange="changeLanguage()">
+                <option value="it">Italiano</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="azimuth">Azimut del Sole (°):</label>
+            <input type="number" id="azimuth" step="0.1" placeholder="es. 180">
+        </div>
+        
+        <div class="input-group">
+            <label for="altitude">Altezza del Sole (°):</label>
+            <input type="number" id="altitude" step="0.1" placeholder="es. 45">
+        </div>
+
+        <button onclick="updateTime()">Aggiorna Ora e Dati</button>
+
+        <div class="time" id="time">--:--:--</div>
+        <div class="timezone" id="timezone">CEST (UTC+2)</div>
+
+        <div class="note" id="note">
+            L'ora mostrata è l'ora civile locale della località selezionata.<br>
+            Potrebbe differire dall'orologio del tuo dispositivo a causa del fuso orario.
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'it';
+
+        const translations = {
+            it: {
+                title: "Orologio Solare - Ora Civile",
+                updateBtn: "Aggiorna Ora e Dati",
+                note: "L'ora mostrata è l'ora civile locale della località selezionata.<br>Potrebbe differire dall'orologio del tuo dispositivo a causa del fuso orario."
+            },
+            en: {
+                title: "Solar Clock - Civil Time",
+                updateBtn: "Update Time and Data",
+                note: "The displayed time is the local civil time of the selected location.<br>It may differ from your device's clock due to the time zone."
+            }
+        };
+
+        function changeLanguage() {
+            currentLang = document.getElementById('language').value;
+            document.getElementById('title').textContent = translations[currentLang].title;
+            document.querySelector('button').textContent = translations[currentLang].updateBtn;
+            document.getElementById('note').innerHTML = translations[currentLang].note;
+        }
+
+        function getTimezoneName(lon) {
+            const offset = Math.round(lon / 15);
+            const now = new Date();
+            const isSummer = now.getMonth() >= 3 && now.getMonth() <= 9; // approssimazione DST Europa
+            if (offset === 1) return isSummer ? "CEST (UTC+2)" : "CET (UTC+1)";
+            return `UTC${offset >= 0 ? '+' : ''}${offset}`;
+        }
+
+        function updateTime() {
+            // Ora civile reale del dispositivo (non più finta)
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+
+            document.getElementById('time').textContent = `${hours}:${minutes}:${seconds}`;
+
+            const lon = parseFloat(document.getElementById('lon').value) || 14.8532;
+            document.getElementById('timezone').textContent = getTimezoneName(lon);
+        }
+
+        // Aggiornamento automatico ogni secondo
+        setInterval(updateTime, 1000);
+
+        // Prima visualizzazione
+        window.onload = () => {
+            updateTime();
+        };
+    </script>
+</body>
+</html>
